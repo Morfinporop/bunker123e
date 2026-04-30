@@ -1,12 +1,12 @@
 /**
- * Home Page - Create or Join a room
+ * Home Page - Clean minimal design
  */
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useGame } from '../GameContext';
-import { CATASTROPHES_DATA } from '../types';
+import { BunkerIcon, PlayIcon, ArrowRightIcon } from '../components/Icons';
 
-type View = 'main' | 'create' | 'join';
+type View = 'main' | 'create' | 'join' | 'rules';
 
 export default function HomePage() {
   const navigate = useNavigate();
@@ -18,10 +18,6 @@ export default function HomePage() {
   // Create room state
   const [hostName, setHostName] = useState('');
   const [roomName, setRoomName] = useState('');
-  const [maxPlayers, setMaxPlayers] = useState(8);
-  const [bunkerCapacity, setBunkerCapacity] = useState(4);
-  const [roundTimer, setRoundTimer] = useState(120);
-  const [catastropheId, setCatastropheId] = useState('nuclear');
 
   // Join room state
   const [joinCode, setJoinCode] = useState('');
@@ -34,8 +30,7 @@ export default function HomePage() {
     setLoading(true);
     setError('');
     const res = await createRoom(hostName.trim(), {
-      roomName: roomName.trim() || `Бункер ${hostName}`,
-      maxPlayers, bunkerCapacity, roundTimer, catastropheId
+      roomName: roomName.trim() || `Бункер ${hostName}`
     });
     setLoading(false);
     if (res.error) return setError(res.error);
@@ -59,78 +54,77 @@ export default function HomePage() {
     <div className="min-h-screen bg-black relative overflow-hidden flex flex-col">
       {/* Background effects */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-green-500/5 rounded-full blur-3xl" />
-        <div className="absolute bottom-0 left-0 w-[400px] h-[400px] bg-green-900/10 rounded-full blur-3xl" />
-        <div className="absolute top-0 right-0 w-[300px] h-[300px] bg-green-800/5 rounded-full blur-2xl" />
-        {/* Grid overlay */}
-        <div className="absolute inset-0 opacity-5"
-          style={{ backgroundImage: 'linear-gradient(#00ff4420 1px, transparent 1px), linear-gradient(90deg, #00ff4420 1px, transparent 1px)', backgroundSize: '60px 60px' }} />
+        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1200px] h-[600px] bg-green-500/3 rounded-full blur-3xl" />
+        <div className="absolute inset-0 opacity-3"
+          style={{ backgroundImage: 'linear-gradient(#00ff4410 1px, transparent 1px), linear-gradient(90deg, #00ff4410 1px, transparent 1px)', backgroundSize: '80px 80px' }} />
+        
+        {/* Bunker silhouette background */}
+        <div className="absolute bottom-0 left-0 right-0 h-96 opacity-5">
+          <svg className="w-full h-full" viewBox="0 0 1200 400" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M0 400V200L200 100L400 150L600 50L800 150L1000 100L1200 200V400Z" fill="url(#bunker-grad)"/>
+            <defs>
+              <linearGradient id="bunker-grad" x1="600" y1="50" x2="600" y2="400" gradientUnits="userSpaceOnUse">
+                <stop stopColor="#22c55e" stopOpacity="0.1"/>
+                <stop offset="1" stopColor="#000000" stopOpacity="0"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
       </div>
 
       <div className="relative z-10 flex-1 flex flex-col items-center justify-center px-4 py-12">
         {/* Logo */}
-        <div className="text-center mb-12">
-          <div className="inline-flex items-center gap-3 mb-4">
-            <div className="w-8 h-8 border-2 border-green-500 rotate-45 flex items-center justify-center">
-              <div className="w-3 h-3 bg-green-500 rotate-45" />
-            </div>
-            <span className="text-xs font-mono tracking-[0.4em] text-green-500/60 uppercase">Protocol-7</span>
-            <div className="w-8 h-8 border-2 border-green-500 rotate-45 flex items-center justify-center">
-              <div className="w-3 h-3 bg-green-500 rotate-45" />
-            </div>
+        <div className="text-center mb-16">
+          <div className="flex items-center justify-center gap-4 mb-6">
+            <BunkerIcon className="w-12 h-12 text-green-500" />
+            <div className="h-12 w-px bg-green-900" />
+            <span className="text-xs font-mono tracking-[0.5em] text-green-500/50 uppercase">Protocol-7</span>
           </div>
-          <h1 className="text-6xl md:text-8xl font-black tracking-tight mb-2 relative">
+          <h1 className="text-7xl md:text-9xl font-black tracking-tighter mb-3">
             <span className="text-white">BUNKER</span>
-            <span className="text-green-500 ml-3">7</span>
+            <span className="text-green-500 ml-4">7</span>
           </h1>
-          <p className="text-gray-500 font-mono text-sm tracking-widest uppercase">Онлайн игра на выживание</p>
-          {!connected && (
-            <div className="mt-3 flex items-center justify-center gap-2">
-              <div className="w-2 h-2 bg-red-500 rounded-full animate-pulse" />
-              <span className="text-red-400 text-xs font-mono">Подключение к серверу...</span>
-            </div>
-          )}
-          {connected && (
-            <div className="mt-3 flex items-center justify-center gap-2">
-              <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse" />
-              <span className="text-green-500/60 text-xs font-mono">Сервер активен</span>
-            </div>
-          )}
+          <p className="text-gray-600 font-mono text-sm tracking-widest uppercase">Онлайн игра на выживание</p>
         </div>
 
         {/* Main view */}
         {view === 'main' && (
-          <div className="w-full max-w-sm space-y-4 animate-fade-in">
+          <div className="w-full max-w-md space-y-4 animate-fade-in">
             <button
               onClick={() => { setView('create'); setError(''); }}
-              className="w-full group relative overflow-hidden border border-green-500/50 bg-green-500/5 hover:bg-green-500/10 text-white font-bold py-5 px-8 rounded-xl transition-all duration-300 hover:border-green-500 hover:shadow-[0_0_30px_rgba(34,197,94,0.2)]"
+              disabled={!connected}
+              className="w-full group relative overflow-hidden border border-green-500/50 bg-green-500/5 hover:bg-green-500/10 text-white font-bold py-6 px-8 rounded-xl transition-all duration-300 hover:border-green-500 hover:shadow-[0_0_30px_rgba(34,197,94,0.15)] disabled:opacity-30"
             >
-              <div className="absolute inset-0 bg-gradient-to-r from-green-500/0 via-green-500/5 to-green-500/0 translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-700" />
-              <div className="flex items-center justify-center gap-3">
-                <svg className="w-5 h-5 text-green-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
-                </svg>
-                <span className="tracking-wider">Создать комнату</span>
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <PlayIcon className="w-5 h-5 text-green-400" />
+                  <span className="tracking-wider">Создать комнату</span>
+                </div>
+                <ArrowRightIcon className="w-5 h-5 text-green-400/50 group-hover:text-green-400 transition-colors" />
               </div>
             </button>
 
             <button
               onClick={() => { setView('join'); setError(''); }}
-              className="w-full group relative overflow-hidden border border-gray-700 bg-white/2 hover:bg-white/5 text-white font-bold py-5 px-8 rounded-xl transition-all duration-300 hover:border-gray-500"
+              disabled={!connected}
+              className="w-full group relative overflow-hidden border border-gray-700 bg-white/2 hover:bg-white/5 text-white font-bold py-6 px-8 rounded-xl transition-all duration-300 hover:border-gray-500 disabled:opacity-30"
             >
-              <div className="flex items-center justify-center gap-3">
-                <svg className="w-5 h-5 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
-                </svg>
-                <span className="tracking-wider text-gray-300">Войти в комнату</span>
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <ArrowRightIcon className="w-5 h-5 text-gray-400" />
+                  <span className="tracking-wider text-gray-300">Войти в комнату</span>
+                </div>
+                <ArrowRightIcon className="w-5 h-5 text-gray-600 group-hover:text-gray-400 transition-colors" />
               </div>
             </button>
 
-            {/* Description */}
-            <div className="mt-8 text-center space-y-2">
-              <p className="text-gray-600 text-xs font-mono">Катастрофа. Ограниченные места в бункере.</p>
-              <p className="text-gray-600 text-xs font-mono">Раскрывай карты. Убеждай. Выживай.</p>
-            </div>
+            {/* Rules button */}
+            <button
+              onClick={() => { setView('rules'); setError(''); }}
+              className="w-full text-center py-3 text-gray-600 hover:text-green-500 text-sm font-mono tracking-wider transition-colors"
+            >
+              ПРАВИЛА ИГРЫ
+            </button>
           </div>
         )}
 
@@ -148,83 +142,41 @@ export default function HomePage() {
               </div>
 
               <form onSubmit={handleCreate} className="space-y-4">
-                <div className="grid grid-cols-1 gap-4">
-                  <div>
-                    <label className="block text-gray-400 text-xs font-mono mb-2 tracking-wider uppercase">Ваше имя *</label>
-                    <input
-                      value={hostName}
-                      onChange={e => setHostName(e.target.value)}
-                      placeholder="Ведущий"
-                      className="input-field w-full"
-                      maxLength={30}
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-gray-400 text-xs font-mono mb-2 tracking-wider uppercase">Название комнаты</label>
-                    <input
-                      value={roomName}
-                      onChange={e => setRoomName(e.target.value)}
-                      placeholder="Бункер выживания"
-                      className="input-field w-full"
-                      maxLength={40}
-                    />
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-gray-400 text-xs font-mono mb-2 tracking-wider uppercase">Макс. игроков</label>
-                    <select
-                      value={maxPlayers}
-                      onChange={e => setMaxPlayers(Number(e.target.value))}
-                      className="input-field w-full"
-                    >
-                      {[4,5,6,7,8,10,12,15,20].map(n => (
-                        <option key={n} value={n}>{n} игроков</option>
-                      ))}
-                    </select>
-                  </div>
-                  <div>
-                    <label className="block text-gray-400 text-xs font-mono mb-2 tracking-wider uppercase">Мест в бункере</label>
-                    <select
-                      value={bunkerCapacity}
-                      onChange={e => setBunkerCapacity(Number(e.target.value))}
-                      className="input-field w-full"
-                    >
-                      {[2,3,4,5,6,7,8].map(n => (
-                        <option key={n} value={n}>{n} мест</option>
-                      ))}
-                    </select>
-                  </div>
-                </div>
-
                 <div>
-                  <label className="block text-gray-400 text-xs font-mono mb-2 tracking-wider uppercase">Таймер раунда (сек)</label>
-                  <select
-                    value={roundTimer}
-                    onChange={e => setRoundTimer(Number(e.target.value))}
+                  <label className="block text-gray-400 text-xs font-mono mb-2 tracking-wider uppercase">Ваше имя *</label>
+                  <input
+                    value={hostName}
+                    onChange={e => setHostName(e.target.value)}
+                    placeholder="Ведущий"
                     className="input-field w-full"
-                  >
-                    {[60,90,120,180,240,300].map(n => (
-                      <option key={n} value={n}>{n} секунд ({Math.floor(n/60)}:{String(n%60).padStart(2,'0')})</option>
-                    ))}
-                  </select>
+                    maxLength={30}
+                    autoFocus
+                  />
+                </div>
+                <div>
+                  <label className="block text-gray-400 text-xs font-mono mb-2 tracking-wider uppercase">Название комнаты (опционально)</label>
+                  <input
+                    value={roomName}
+                    onChange={e => setRoomName(e.target.value)}
+                    placeholder="Бункер выживания"
+                    className="input-field w-full"
+                    maxLength={40}
+                  />
                 </div>
 
-                <div>
-                  <label className="block text-gray-400 text-xs font-mono mb-2 tracking-wider uppercase">Сценарий катастрофы</label>
-                  <select
-                    value={catastropheId}
-                    onChange={e => setCatastropheId(e.target.value)}
-                    className="input-field w-full"
-                  >
-                    {CATASTROPHES_DATA.map(c => (
-                      <option key={c.id} value={c.id}>{c.name}</option>
-                    ))}
-                  </select>
-                  <p className="text-gray-600 text-xs mt-1 font-mono">
-                    {CATASTROPHES_DATA.find(c => c.id === catastropheId)?.description.slice(0, 80)}...
-                  </p>
+                <div className="bg-black/40 border border-gray-900 rounded-lg p-3 text-xs font-mono text-gray-500">
+                  <div className="flex justify-between mb-1">
+                    <span>Макс. игроков:</span>
+                    <span className="text-green-400">Случайно (6-12)</span>
+                  </div>
+                  <div className="flex justify-between mb-1">
+                    <span>Мест в бункере:</span>
+                    <span className="text-green-400">Случайно (30-50%)</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span>Сценарий:</span>
+                    <span className="text-green-400">Случайная катастрофа</span>
+                  </div>
                 </div>
 
                 {error && (
@@ -267,6 +219,7 @@ export default function HomePage() {
                     placeholder="ABC123"
                     className="input-field w-full text-center text-2xl tracking-[0.5em] font-mono font-bold"
                     maxLength={6}
+                    autoFocus
                   />
                 </div>
                 <div>
@@ -298,21 +251,69 @@ export default function HomePage() {
           </div>
         )}
 
-        {/* Rules hint */}
-        {view === 'main' && (
-          <div className="mt-12 max-w-2xl w-full">
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              {[
-                { icon: '🏠', title: 'Создай комнату', desc: 'Настрой параметры бункера и пригласи игроков' },
-                { icon: '🃏', title: 'Раскрывай карты', desc: 'Каждый игрок имеет 8 скрытых характеристик' },
-                { icon: '🗳️', title: 'Голосуй', desc: 'Только сильнейшие попадут в бункер' }
-              ].map((item, i) => (
-                <div key={i} className="glass-panel border border-green-900/20 rounded-xl p-4 text-center">
-                  <div className="text-2xl mb-2">{item.icon}</div>
-                  <div className="text-white font-bold text-sm mb-1">{item.title}</div>
-                  <div className="text-gray-500 text-xs">{item.desc}</div>
+        {/* Rules view */}
+        {view === 'rules' && (
+          <div className="w-full max-w-2xl animate-fade-in">
+            <div className="glass-panel rounded-2xl p-8 border border-green-900/30">
+              <div className="flex items-center gap-3 mb-6">
+                <button onClick={() => { setView('main'); setError(''); }} className="text-gray-500 hover:text-green-400 transition-colors">
+                  <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+                  </svg>
+                </button>
+                <h2 className="text-white font-bold text-xl tracking-wider">ПРАВИЛА ИГРЫ</h2>
+              </div>
+
+              <div className="space-y-6 text-gray-300 text-sm leading-relaxed">
+                <div>
+                  <h3 className="text-green-400 font-bold mb-2">СЦЕНАРИЙ</h3>
+                  <p>Произошла глобальная катастрофа. Поверхность непригодна для жизни. Есть бункер, но мест в нём ограничено. Только самые ценные члены общества смогут выжить.</p>
                 </div>
-              ))}
+
+                <div>
+                  <h3 className="text-green-400 font-bold mb-2">ПОДГОТОВКА</h3>
+                  <ul className="list-disc list-inside space-y-1 text-gray-400">
+                    <li>Каждый игрок получает 8 случайных характеристик (профессия, здоровье, хобби, багаж, фобия, навык, биология, доп. факт)</li>
+                    <li>Характеристики скрыты и раскрываются постепенно в ходе игры</li>
+                    <li>Ведущий управляет ходом игры через панель управления</li>
+                  </ul>
+                </div>
+
+                <div>
+                  <h3 className="text-green-400 font-bold mb-2">ИГРОВОЙ ПРОЦЕСС</h3>
+                  <p className="mb-2">Игра проходит в Discord (голосовой канал), а браузер используется для визуальной части:</p>
+                  <ul className="list-disc list-inside space-y-1 text-gray-400">
+                    <li><strong className="text-white">Раунд обсуждения:</strong> Ведущий запускает таймер, игроки по очереди раскрывают карточки и аргументируют свою ценность для бункера</li>
+                    <li><strong className="text-white">Обязательно:</strong> Каждый раунд игрок должен открыть минимум 1 профессию и 2 других характеристики (ведущий контролирует это в Discord)</li>
+                    <li><strong className="text-white">Голосование:</strong> После обсуждения игроки голосуют за исключение одного участника</li>
+                    <li><strong className="text-white">Исключение:</strong> Игрок с наибольшим числом голосов покидает бункер</li>
+                    <li><strong className="text-white">Повтор:</strong> Процесс повторяется до тех пор, пока не останется нужное количество игроков</li>
+                  </ul>
+                </div>
+
+                <div>
+                  <h3 className="text-green-400 font-bold mb-2">РОЛЬ ВЕДУЩЕГО</h3>
+                  <ul className="list-disc list-inside space-y-1 text-gray-400">
+                    <li>Управляет ходом игры и переключает фазы</li>
+                    <li>Запускает таймеры раундов (30, 60, 120 секунд по необходимости)</li>
+                    <li>Следит за тем, чтобы игроки раскрывали нужное количество карт</li>
+                    <li>Может вручную изменять характеристики игроков или перегенерировать карты</li>
+                    <li>Объявляет начало голосования и завершает его</li>
+                    <li>Может исключать/восстанавливать игроков вручную</li>
+                  </ul>
+                </div>
+
+                <div>
+                  <h3 className="text-green-400 font-bold mb-2">ПОБЕДА</h3>
+                  <p>Игра завершается, когда количество выживших игроков равно количеству мест в бункере. Выжившие получают место в безопасном убежище и шанс на восстановление цивилизации.</p>
+                </div>
+
+                <div className="border-t border-gray-900 pt-4">
+                  <p className="text-gray-600 text-xs font-mono">
+                    Важно: Основная игра проходит в голосовом канале Discord. Браузер — это визуальная панель для управления комнатой, отображения характеристик и голосования.
+                  </p>
+                </div>
+              </div>
             </div>
           </div>
         )}
